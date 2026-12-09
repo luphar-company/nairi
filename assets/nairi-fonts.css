@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Russian display face — Belepotan.
+
+   Belepotan has no lowercase Cyrillic: "абвгд" and "АБВГД" draw the very
+   same glyphs, so anything set in it reads as capitals. That is the right
+   voice for headings, the menu and labels, and the wrong one for a
+   paragraph — a page of capitals is unreadable.
+
+   So Russian is split the way a display face is normally used:
+     headings, menu, labels, buttons → Belepotan
+     body copy, quotes, form fields  → EB Garamond, as in the English setting
+
+   English keeps IM Fell English and EB Garamond; Armenian keeps Amar.
+
+   To put Belepotan on everything anyway, set --nc-ru-text to
+   var(--nc-ru-display). To drop Russian back to the English setting,
+   remove the <link> to this file in index.html.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: 'Belepotan';
+  src: url('fonts/Belepotan.ttf') format('truetype');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+html[lang="ru"] {
+  --nc-ru-display: 'Belepotan', 'EB Garamond', serif;
+  --nc-ru-text:    'EB Garamond', serif;
+
+  --om-display: var(--nc-ru-display);
+  --om-caps:    var(--nc-ru-display);
+  --om-script:  var(--nc-ru-display);
+  --om-serif:   var(--nc-ru-text);
+  --om-italic:  var(--nc-ru-text);
+}
+
+/* text is the default */
+html .nc-cursor-host:lang(ru), html .nc-cursor-host:lang(ru) *,
+html[lang="ru"] body {
+  font-family: var(--nc-ru-text) !important;
+}
+
+/* headings carry the display face */
+html .nc-cursor-host:lang(ru) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-g__outro em,.om-v__l),
+html .nc-cursor-host:lang(ru) :is(h1,h2,h3,.om-s__h,.om-v__l) * {
+  font-family: var(--nc-ru-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: .015em !important;
+  line-height: 1.18 !important;
+}
+
+/* the brass accent in a heading: Belepotan has no italic, so it keeps its
+   colour and stays upright rather than wearing a browser-faked slant */
+html .nc-cursor-host:lang(ru) :is(h1,h2,h3) em {
+  font-family: var(--nc-ru-display) !important;
+  font-style: normal !important;
+}
+
+/* small labels, the desktop menu and the tabs — capitals at label size */
+html .nc-cursor-host:lang(ru) :is([style*="text-transform:uppercase"],.nc-desktop-nav a,.nc-tab) {
+  font-family: var(--nc-ru-display) !important;
+  font-variant-caps: normal !important;
+  text-transform: uppercase !important;
+  letter-spacing: .16em !important;
+  font-size: max(11px, .9em) !important;
+}
+
+/* the mobile menu's own links are display-sized: give them the face but
+   leave the size the layout set, or they shrink to label size */
+html #nc-mobile:lang(ru) a, html .nc-cursor-host:lang(ru) #nc-mobile a {
+  font-family: var(--nc-ru-display) !important;
+  font-variant-caps: normal !important;
+  letter-spacing: .04em !important;
+}
+
+/* long-form copy stays in the book face, mixed case and readable */
+html .nc-cursor-host:lang(ru) :is(p,li,input,textarea,select,.nc-tip,#nc-quote-track p,.om-s__sub span) {
+  font-family: var(--nc-ru-text) !important;
+  letter-spacing: normal !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   The language switcher is a control, not content.
+
+   Its labels are the same three Latin pairs whatever the page is set to,
+   but the per-language rules were reaching them too: Armenian put them in
+   Amar at 1.08em, Russian and English in the serif at 13.3px. So the row
+   changed face and size every time you switched, which reads as the
+   buttons jumping. Pin them to one face and one size in every language.
+   ═══════════════════════════════════════════════════════════════════════ */
+html .nc-cursor-host [data-lang][data-lang],
+html #nc-mobile [data-lang][data-lang],
+html #nc-header [data-lang][data-lang],
+html .nc-cursor-host [data-lang] + span,
+html #nc-mobile [data-lang] + span,
+html #nc-header [data-lang] + span {
+  font-family: 'Jost', 'DM Sans', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  font-variant-caps: normal !important;
+  text-transform: none !important;
+  letter-spacing: .1em !important;
+  line-height: 1 !important;
+}

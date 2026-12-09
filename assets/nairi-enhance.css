@@ -1,0 +1,804 @@
+/* ============================================================
+   NAIRI — слой улучшений поверх основной вёрстки
+   Ничего не удаляет: только добавляет и переопределяет.
+   Можно снять одной строкой, сайт вернётся к исходному виду.
+   ============================================================ */
+
+:root{
+  --nc-ink:#2E3B1E;
+  --nc-paper:#F4EDDF;
+  --nc-gold:#B0894A;
+  --nc-cream:#FBF6EC;
+
+  /* «Час в Наири» — подставляется по времени в Дзорахбюре */
+  --nc-wash:rgba(0,0,0,0);
+  --nc-wash-2:rgba(0,0,0,0);
+  --nc-video-filter:none;
+  --nc-glow:rgba(176,137,74,0);
+}
+
+/* ─── 1. Световой режим: страница меняется вслед за временем в усадьбе ─── */
+html[data-nc-daypart="dawn"]{
+  --nc-wash:rgba(226,170,118,.13);
+  --nc-wash-2:rgba(150,170,200,.08);
+  --nc-video-filter:saturate(1.04) contrast(1.02) brightness(1.03);
+  --nc-glow:rgba(226,170,118,.5);
+}
+html[data-nc-daypart="day"]{
+  --nc-wash:rgba(255,246,228,.05);
+  --nc-wash-2:rgba(0,0,0,0);
+  --nc-video-filter:saturate(1.02) contrast(1.02);
+  --nc-glow:rgba(176,137,74,.45);
+}
+html[data-nc-daypart="dusk"]{
+  --nc-wash:rgba(200,124,62,.15);
+  --nc-wash-2:rgba(90,60,90,.08);
+  --nc-video-filter:saturate(1.08) contrast(1.05) brightness(.97);
+  --nc-glow:rgba(200,124,62,.6);
+}
+html[data-nc-daypart="night"]{
+  --nc-wash:rgba(38,54,74,.17);
+  --nc-wash-2:rgba(20,26,40,.1);
+  --nc-video-filter:saturate(.86) contrast(1.07) brightness(.84);
+  --nc-glow:rgba(120,150,190,.45);
+}
+
+.nc-daylight{
+  position:fixed; inset:0; z-index:99; pointer-events:none;
+  background:
+    linear-gradient(180deg,var(--nc-wash-2) 0%,transparent 42%),
+    linear-gradient(0deg,var(--nc-wash) 0%,transparent 58%);
+  mix-blend-mode:multiply;
+  transition:background 2.4s ease;
+}
+#nc-hero-video{
+  /* --nc-kin-b подсвечивает кадр, пока буквы сжимаются: иначе на тёмных
+     участках ролика слово проваливается в чёрное поле маски */
+  filter:var(--nc-video-filter) brightness(var(--nc-kin-b,1)) saturate(var(--nc-kin-s,1));
+  transition:opacity 1.4s ease;
+}
+/* стоп-кадр под видео: герой виден сразу, ролик проявляется поверх */
+#nc-herobg{ background:url('hero-poster.jpg') center/cover no-repeat; }
+#nc-herobg::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:inherit; opacity:0;
+}
+
+/* ─── 2. Герой: герб, засечки кадра, строка места и времени ─── */
+.nc-hero-crest{
+  display:block; width:clamp(78px,7.4vw,118px); height:auto;
+  margin:0 0 clamp(14px,1.8vw,24px);
+  opacity:0; animation:ncHeroUp 1.1s .25s cubic-bezier(.2,.7,.2,1) forwards;
+}
+
+/* засечки кадра по углам героя — как метки реза на отпечатке */
+.nc-ticks{ position:absolute; inset:clamp(18px,2.4vw,34px); z-index:2; pointer-events:none;
+  opacity:0; animation:ncHeroUp 1.3s .55s ease forwards; }
+.nc-ticks i{ position:absolute; width:16px; height:16px; }
+.nc-ticks i::before,.nc-ticks i::after{ content:""; position:absolute; background:rgba(251,246,236,.5); }
+.nc-ticks i::before{ width:100%; height:1px; }
+.nc-ticks i::after{ height:100%; width:1px; }
+.nc-ticks i:nth-child(1){ top:0; left:0; }
+.nc-ticks i:nth-child(2){ top:0; right:0; }
+.nc-ticks i:nth-child(2)::after{ right:0; }
+.nc-ticks i:nth-child(3){ bottom:0; left:0; }
+.nc-ticks i:nth-child(3)::before{ bottom:0; }
+.nc-ticks i:nth-child(4){ bottom:0; right:0; }
+.nc-ticks i:nth-child(4)::before{ bottom:0; }
+.nc-ticks i:nth-child(4)::after{ right:0; }
+
+/* строка «где и когда» — координаты, время, состояние неба */
+.nc-moment{
+  margin-top:clamp(26px,3.2vw,40px);
+  display:flex; align-items:center; gap:clamp(10px,1.4vw,20px); flex-wrap:wrap;
+  font-family:'Jost','DM Sans',sans-serif; font-size:10.5px; font-weight:300;
+  letter-spacing:.26em; text-transform:uppercase; color:rgba(237,231,214,.78);
+  opacity:0; animation:ncHeroUp 1.1s .7s ease forwards;
+}
+.nc-moment b{ font-weight:400; color:var(--nc-cream); }
+.nc-moment s{ text-decoration:none; opacity:.4; }
+.nc-moment .nc-dot{
+  width:6px; height:6px; border-radius:50%; background:var(--nc-glow);
+  box-shadow:0 0 0 0 var(--nc-glow); animation:ncBreathe 3.4s ease-in-out infinite;
+}
+@keyframes ncBreathe{
+  0%,100%{ box-shadow:0 0 0 0 var(--nc-glow); opacity:.9 }
+  50%    { box-shadow:0 0 0 7px rgba(0,0,0,0); opacity:.55 }
+}
+
+/* ─── 3. Конь, который везёт вас по странице ─── */
+#nc-horse-anim.nc-travel{
+  opacity:0; transition:transform .28s cubic-bezier(.22,1,.3,1), opacity .5s ease;
+  right:auto !important;
+  bottom:clamp(26px,3.6vh,42px) !important;
+  left:0 !important;
+  transform:translateX(var(--nc-horse-x,0px)) scaleX(var(--nc-horse-dir,1));
+  will-change:transform;
+}
+#nc-horse-anim.nc-travel.riding{ opacity:.8 }
+/* кадры бега разного размера — фиксируем бокс и сажаем копыта на линию */
+#nc-horse-anim.nc-travel{ width:clamp(134px,15.5vw,178px) !important; max-width:178px !important; }
+#nc-horse-frame{
+  display:block; width:100%; height:auto;
+  aspect-ratio:5/4;                      /* кадры разного размера — бокс один */
+  object-fit:contain; object-position:bottom center;
+  background:transparent; mix-blend-mode:multiply;
+  filter:contrast(1.3);
+  transform:none !important; transition:none !important;
+}
+
+.nc-horse-ground{
+  position:fixed; left:0; right:0; bottom:clamp(22px,3.1vh,36px); z-index:114;
+  height:1px; pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,rgba(46,59,30,.2) 13%,rgba(46,59,30,.2) 87%,transparent 100%);
+  opacity:0; transition:opacity .6s ease;
+}
+.nc-horse-ground.on{ opacity:1 }
+.nc-horse-ground i{
+  position:absolute; left:0; top:0; height:100%; width:100%;
+  background:var(--nc-gold); transform:scaleX(var(--nc-prog,0)); transform-origin:left;
+}
+/* на тёмно-зелёных полосах линия и конь светлеют */
+.nc-horse-ground.on-dark{ background:linear-gradient(90deg,transparent,rgba(244,237,223,.22) 13%,rgba(244,237,223,.22) 87%,transparent) }
+#nc-horse-anim.nc-travel.on-dark{ mix-blend-mode:screen !important; }
+#nc-horse-anim.nc-travel.on-dark img{ filter:invert(1) contrast(1.15) brightness(1.05) !important; mix-blend-mode:screen !important; }
+
+/* ─── 4. Герб водяным знаком в тёмной полосе ─── */
+#horses.nc-wm{ position:relative }
+#horses.nc-wm::before{
+  content:""; position:absolute; z-index:0; pointer-events:none;
+  right:0; top:50%; transform:translateY(-50%);
+  width:min(44vw,580px); aspect-ratio:920/700;
+  background:url('crest.png') right center/contain no-repeat;
+  filter:brightness(0) invert(1);
+  opacity:.05;
+}
+
+/* ─── 5. Разделитель полос: тонкая линейка с ромбом ─── */
+.nc-sep{
+  display:flex; align-items:center; justify-content:center; gap:16px;
+  max-width:1280px; margin:0 auto; padding:0 clamp(20px,6vw,120px);
+}
+.nc-sep i{ flex:1; height:1px; background:rgba(46,59,30,.14); }
+.nc-sep b{ width:6px; height:6px; background:var(--nc-gold); transform:rotate(45deg); opacity:.75; }
+.nc-sep.on-dark i{ background:rgba(244,237,223,.18) }
+
+/* ─── 6. Мелочи набора и доступность ─── */
+p{ text-wrap:pretty; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--nc-gold); outline-offset:3px; border-radius:2px;
+}
+@media (max-width:860px){
+  #nc-horse-anim.nc-travel{ display:none !important; }
+  .nc-horse-ground{ display:none; }
+  .nc-moment{ font-size:9px; letter-spacing:.2em; gap:8px; }
+  .nc-ticks{ display:none; }
+  #horses.nc-wm::before{ width:80vw; opacity:.04 }
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-moment .nc-dot{ animation:none }
+  #nc-horse-anim.nc-travel{ transition:none }
+  .nc-daylight,#nc-hero-video{ transition:none }
+}
+
+/* ============================================================
+   Доработка: просмотр снимков, каскад плитки, счётчики, наверх
+   ============================================================ */
+
+#gallery .nc-masonry img{ cursor:zoom-in }
+
+/* ─── полноэкранный просмотр снимка ─── */
+.nc-lb{
+  position:fixed; inset:0; z-index:400;
+  display:flex; align-items:center; justify-content:center;
+  padding:clamp(54px,9vh,96px) clamp(16px,7vw,120px);
+  background:rgba(20,27,14,.95);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  opacity:0; visibility:hidden;
+  transition:opacity .45s ease, visibility .45s ease;
+}
+.nc-lb.open{ opacity:1; visibility:visible }
+.nc-lb__img{
+  max-width:100%; max-height:100%; object-fit:contain; display:block;
+  box-shadow:0 60px 120px -60px rgba(0,0,0,.95);
+  opacity:0; transform:scale(.965);
+  transition:opacity .4s ease, transform .6s cubic-bezier(.16,1,.3,1);
+}
+.nc-lb.ready .nc-lb__img{ opacity:1; transform:none }
+
+.nc-lb__bar{
+  position:absolute; left:0; right:0; bottom:clamp(16px,3.2vh,34px);
+  display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:0 20px; pointer-events:none;
+  font-family:'Jost','DM Sans',sans-serif; color:#EDE7D6;
+}
+.nc-lb__cap{ font-size:13px; font-weight:300; opacity:.72; text-align:center; max-width:52ch; line-height:1.5 }
+.nc-lb__n{ font-size:11px; letter-spacing:.3em; opacity:.5; font-variant-numeric:tabular-nums }
+
+.nc-lb__btn{
+  position:absolute; width:52px; height:52px; border-radius:50%;
+  border:1px solid rgba(237,231,214,.28); background:none; color:#EDE7D6;
+  display:grid; place-items:center; cursor:pointer;
+  transition:background .35s ease, border-color .35s ease, transform .35s ease;
+}
+.nc-lb__btn:hover{ background:rgba(237,231,214,.13); border-color:rgba(237,231,214,.6) }
+.nc-lb__btn svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.3 }
+.nc-lb__prev{ left:clamp(10px,2.4vw,36px); top:50%; margin-top:-26px }
+.nc-lb__next{ right:clamp(10px,2.4vw,36px); top:50%; margin-top:-26px }
+.nc-lb__close{ top:clamp(14px,2.8vh,30px); right:clamp(14px,2.8vw,34px) }
+.nc-lb__prev:hover{ transform:translateX(-3px) }
+.nc-lb__next:hover{ transform:translateX(3px) }
+body.nc-lb-open{ overflow:hidden }
+
+/* ─── кнопка «наверх» ─── */
+.nc-top{
+  position:fixed; right:clamp(16px,3vw,30px); bottom:clamp(142px,19vh,186px); z-index:116;
+  width:46px; height:46px; border-radius:50%; cursor:pointer;
+  border:1px solid rgba(46,59,30,.22); background:rgba(251,246,236,.92);
+  backdrop-filter:blur(6px); color:#2E3B1E;
+  display:grid; place-items:center;
+  opacity:0; transform:translateY(10px); pointer-events:none;
+  transition:opacity .45s ease, transform .45s ease, background .35s ease, border-color .35s ease;
+}
+.nc-top.on{ opacity:1; transform:none; pointer-events:auto }
+.nc-top:hover{ background:#2E3B1E; border-color:#2E3B1E; color:#F4EDDF }
+.nc-top svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.5 }
+
+@media (max-width:860px){
+  .nc-top{ bottom:clamp(96px,14vh,130px); width:42px; height:42px }
+  .nc-lb__btn{ width:44px; height:44px }
+  .nc-lb__prev{ margin-top:-22px } .nc-lb__next{ margin-top:-22px }
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-lb__img{ transition:none }
+}
+
+/* ============================================================
+   Доработка: журнальные сетки, подвал, появления
+   ============================================================ */
+
+/* ─── общее появление: подъём + раскрытие кадра ─── */
+.nc-js .nc-rise{
+  opacity:0; transform:translateY(26px);
+  transition:opacity .9s cubic-bezier(.16,1,.3,1),
+             transform 1s cubic-bezier(.16,1,.3,1);
+}
+.nc-js .nc-rise.nc-in{ opacity:1; transform:none }
+/* внутри колоночной кладки сдвиг ломает перенос — только проявление */
+.nc-js .nc-masonry .nc-rise{ transform:none }
+
+/* ─── 3. инстаграм: ровные квадраты, чтобы сетка читалась как лента ─── */
+.nc-insta-grid .nc-insta::after{
+  content:"↗"; position:absolute; right:12px; top:10px;
+  width:30px; height:30px; display:grid; place-items:center;
+  font-size:14px; color:#F4EDDF;
+  background:rgba(31,40,20,.55); backdrop-filter:blur(4px);
+  border:1px solid rgba(244,237,223,.3); border-radius:50%;
+  opacity:0; transform:translateY(-6px);
+  transition:opacity .4s ease, transform .4s cubic-bezier(.16,1,.3,1);
+}
+.nc-insta-grid .nc-insta:hover::after{ opacity:1; transform:none }
+
+/* ─── 4. подвал ─── */
+.nc-foot-mark{
+  max-width:1320px; margin:0 auto clamp(34px,5vw,64px);
+  padding-bottom:clamp(22px,3vw,36px);
+  border-bottom:1px solid rgba(244,237,223,.12);
+  display:flex; align-items:baseline; justify-content:space-between; gap:24px; flex-wrap:wrap;
+}
+.nc-foot-mark b{
+  font-family:'Cormorant Garamond','Noto Serif Armenian',serif;
+  font-weight:300; font-size:clamp(28px,5.6vw,72px); line-height:1;
+  letter-spacing:.12em; color:rgba(244,237,223,.9);
+}
+.nc-foot-mark i{
+  font-style:normal; font-family:'Jost','DM Sans',sans-serif;
+  font-size:11px; letter-spacing:.3em; text-transform:uppercase;
+  color:rgba(207,202,182,.55); white-space:nowrap;
+}
+/* герб крупнее — он того стоит */
+#contact .nc-footer-logo img{ width:clamp(96px,8vw,124px) !important; height:auto !important }
+/* карта Google в фирменном тёмном гриме */
+#contact .nc-footer-map iframe{
+  filter:invert(.92) hue-rotate(168deg) saturate(.42) brightness(.96) contrast(.92);
+  border-radius:2px;
+}
+#contact .nc-footer-map{ position:relative }
+#contact .nc-footer-map::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  border:1px solid rgba(244,237,223,.16); border-radius:2px;
+  box-shadow:inset 0 0 70px rgba(31,40,20,.5);
+}
+/* ссылки в подвале подчёркиваются на наведении */
+#contact a{ position:relative }
+#contact a:not(.nc-no-underline)::after{
+  content:""; position:absolute; left:0; bottom:-2px; width:100%; height:1px;
+  background:currentColor; opacity:.5;
+  transform:scaleX(0); transform-origin:right;
+  transition:transform .45s cubic-bezier(.16,1,.3,1);
+}
+#contact a:not(.nc-no-underline):hover::after{ transform:scaleX(1); transform-origin:left }
+
+@media (max-width:640px){
+  .nc-insta-grid{ gap:10px }
+  .nc-foot-mark{ flex-direction:column; align-items:flex-start; gap:10px }
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-js .nc-rise{ opacity:1; transform:none; clip-path:none }
+}
+
+/* ============================================================
+   ЛЕНТА — галерея как сцена, которой управляет прокрутка.
+   Секция залипает, кадры едут вбок, ближний к центру крупный
+   и яркий, дальние уходят в перспективу и притухают.
+   Снимки показаны целиком: высота общая, ширина своя у каждого.
+   ============================================================ */
+.nc-reel-track{ position:relative }
+
+.nc-reel-stage{
+  /* position:sticky здесь не работает: у обёртки .nc-cursor-host стоит
+     overflow:hidden auto, и залипание привязывается к ней, а не к экрану.
+     Поэтому закрепляем вручную через fixed. */
+  position:absolute; top:0; left:0; width:100%;
+  height:100svh; z-index:1;
+  display:flex; align-items:center;
+  overflow:hidden;
+}
+.nc-reel-stage.is-fixed{ position:fixed; top:0 }
+.nc-reel-stage.is-end{ position:absolute; top:auto; bottom:0 }
+.nc-reel{
+  display:flex; align-items:center;
+  gap:clamp(22px,3vw,52px);
+  padding-inline:14vw;
+  will-change:transform;
+}
+.nc-reel__card{
+  flex:0 0 auto; margin:0; position:relative;
+  perspective:1300px;
+  height:min(58vh,540px);
+  cursor:zoom-in;
+  transform-style:preserve-3d;
+  will-change:transform, filter;
+}
+.nc-reel__card img{
+  display:block; height:100%; width:auto; max-width:none;
+  border-radius:2px;
+  box-shadow:0 46px 92px -56px rgba(31,40,20,.85);
+}
+.nc-reel__card figcaption{
+  position:absolute; left:2px; bottom:-34px; width:100%;
+  display:flex; gap:12px; align-items:baseline;
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+  color:#8a8772; white-space:nowrap;
+  opacity:0; transform:translateY(-6px);
+  transition:opacity .45s ease, transform .45s cubic-bezier(.16,1,.3,1);
+}
+.nc-reel__card figcaption em{ font-style:normal; color:#B0894A }
+.nc-reel__card.is-focus figcaption{ opacity:1; transform:none }
+
+.nc-reel__bar{
+  position:absolute; left:14vw; right:14vw; bottom:clamp(24px,4.6vh,52px);
+  height:1px; background:rgba(46,59,30,.14);
+}
+.nc-reel__bar i{
+  display:block; height:100%; background:#B0894A;
+  transform:scaleX(var(--p,0)); transform-origin:left;
+}
+.nc-reel__hint{
+  position:absolute; left:14vw; bottom:clamp(40px,6.6vh,76px);
+  display:flex; align-items:center; gap:11px;
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:10px; letter-spacing:.32em; text-transform:uppercase;
+  color:#8a8772; opacity:.75; pointer-events:none;
+}
+.nc-reel__hint i{ display:block; width:26px; height:1px; background:currentColor }
+.nc-reel__count{
+  position:absolute; right:14vw; bottom:clamp(40px,6.6vh,76px);
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:10px; letter-spacing:.26em; color:#8a8772; opacity:.75;
+  font-variant-numeric:tabular-nums;
+}
+
+/* лента включается только там, где для неё есть место */
+@media (min-width:900px){
+  #gallery.nc-reel-on .nc-masonry{ display:none !important }
+}
+@media (max-width:899px){
+  .nc-reel-track{ display:none }
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-reel-track{ display:none }
+  #gallery.nc-reel-on .nc-masonry{ display:block !important }
+}
+
+/* ============================================================
+   КИНЕТИЧЕСКИЙ ГЕРОЙ — видео уходит в слово.
+   Чёрный слой поверх ролика с «вырезанным» NAIRI: буквы набраны
+   настоящим шрифтом, а прозрачными их делает mix-blend-mode:multiply
+   (чёрное × видео = чёрное, белое × видео = видео).
+   Прокрутка сжимает буквы — кадр схлопывается в слово.
+   ============================================================ */
+#nc-herobg{ isolation:isolate }
+
+.nc-kin{
+  position:absolute; inset:0; z-index:3;
+  display:grid; place-items:center;
+  background:#000;
+  mix-blend-mode:multiply;
+  pointer-events:none;
+  opacity:0;
+  will-change:opacity;
+}
+.nc-kin__w{
+  display:flex; align-items:flex-end;
+  transform:translateY(var(--ky,0px)) scale(var(--k,1));
+  transform-origin:center center;
+  will-change:transform;
+}
+/* маска буквы: лишнее срезается, под ним остаётся тёмное поле */
+.nc-kin__w i{
+  display:block; overflow:hidden;
+  margin-right:.16em;
+  font-style:normal;
+}
+.nc-kin__w i:last-child{ margin-right:0 }
+.nc-kin__w b{
+  display:block;
+  font-family:'Cormorant Garamond','Noto Serif Armenian',serif;
+  font-weight:300; font-size:clamp(42px,7.4vw,118px);
+  line-height:1.06; color:#fff;
+  font-style:normal;
+  /* --u: 0 — буква ещё под маской, 1 — вышла целиком */
+  transform:translateY(calc((1 - var(--u,0)) * 1.02em));
+  will-change:transform;
+}
+
+@media (max-width:720px){
+  .nc-kin__w b{ font-size:clamp(34px,11vw,60px) }
+}
+/* подсказку «Scroll» в герое убрали: слово NAIRI занимает это место */
+#top > a[href="#about"]{ display:none !important }
+
+@media (prefers-reduced-motion:reduce){
+  .nc-kin{ display:none }
+}
+
+/* ============================================================
+   КОЛЛАЖ В «О КЛУБЕ» — доска со снимками вместо одного кадра.
+   Их главное фото с бейджем «12 yrs» остаётся на месте и получает
+   кремовое паспарту, вокруг раскладываются снимки под углами.
+   ============================================================ */
+.nc-about-grid{ position:relative }
+
+/* главный кадр — в паспарту */
+.nc-about-img{
+  border:11px solid #FBF6EC !important;
+  box-shadow:0 40px 80px -46px rgba(31,40,20,.55);
+}
+
+.nc-cl{ position:absolute; inset:0; pointer-events:none; z-index:2 }
+/* обёртка едет по скроллу, карточка внутри отвечает за угол и наведение —
+   два разных transform, поэтому они не конфликтуют */
+.nc-cl__w{ position:absolute; will-change:transform; transform:translate3d(0,var(--py,0px),0) }
+.nc-cl__c{
+  position:relative; display:block; margin:0; width:100%;
+  background:#FBF6EC; padding:9px;
+  border:1px solid rgba(31,40,20,.08);
+  box-shadow:0 30px 60px -38px rgba(31,40,20,.65);
+  pointer-events:auto; cursor:default;
+  opacity:0;
+  transform:rotate(var(--r,0deg)) translateY(46px) scale(.93);
+  transition:opacity .9s cubic-bezier(.16,1,.3,1),
+             transform 1.1s cubic-bezier(.16,1,.3,1),
+             box-shadow .5s ease;
+  transition-delay:var(--d,0ms);
+}
+.nc-cl__c.in{ opacity:1; transform:rotate(var(--r,0deg)) translateY(0) scale(1) }
+.nc-cl__c img{ display:block; width:100%; height:auto; border-radius:1px }
+.nc-cl__c:hover{
+  transform:rotate(0deg) translateY(-9px) scale(1.035);
+  box-shadow:0 44px 80px -40px rgba(31,40,20,.7);
+  z-index:9;
+}
+/* чёрно-белый снимок держит «архивную» ноту */
+.nc-cl__c--bw img{ filter:grayscale(1) contrast(1.06) }
+
+/* низ главного кадра не трогаем: там их бейдж «12 yrs» */
+.nc-cl__w--a{ left:-6%; top:30%;  width:19%; z-index:3 }
+.nc-cl__w--b{ left:29%; top:-10%; width:17%; z-index:4 }
+.nc-cl__w--c{ left:-5%; top:-7%;  width:15%; z-index:2 }
+.nc-cl__c--a{ --r:-4.6deg }
+.nc-cl__c--b{ --r:4.2deg }
+.nc-cl__c--c{ --r:6.5deg }
+
+@media (max-width:1100px){
+  .nc-cl__w--a{ left:-4%; top:34%; width:22% }
+  .nc-cl__w--b{ left:30%; top:-8%; width:20% }
+  .nc-cl__w--c{ display:none }
+}
+@media (max-width:760px){
+  .nc-cl{ display:none }
+  .nc-about-img{ border-width:7px !important }
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-cl__c{ opacity:1; transform:rotate(var(--r,0deg)) }
+}
+
+/* ============================================================
+   БЕЙДЖ ЗА КУРСОРОМ — круглая метка «Смотреть» на кликабельных
+   кадрах. Едет за мышью с запаздыванием, свой курсор сайта
+   на это время прячется, чтобы не было двух меток сразу.
+   ============================================================ */
+.nc-badge{
+  position:fixed; top:0; left:0; z-index:300;
+  width:clamp(82px,6.6vw,102px); aspect-ratio:1;
+  pointer-events:none;
+  transform:translate3d(var(--bx,0px),var(--by,0px),0) translate(-50%,-50%);
+  will-change:transform;
+}
+.nc-badge i{
+  display:grid; place-items:center; gap:3px;
+  width:100%; height:100%; border-radius:50%;
+  background:#B0894A; color:#FBF6EC;
+  font-style:normal; text-align:center;
+  box-shadow:0 20px 44px -20px rgba(31,40,20,.7);
+  opacity:0; transform:scale(.55) rotate(-12deg);
+  transition:opacity .34s ease, transform .55s cubic-bezier(.16,1,.3,1);
+}
+.nc-badge.on i{ opacity:1; transform:scale(1) rotate(0deg) }
+.nc-badge b{
+  font-family:'Jost','DM Sans',sans-serif; font-weight:400;
+  font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+}
+.nc-badge s{ text-decoration:none; font-size:12px; line-height:1; opacity:.8 }
+
+/* пока бейдж на экране, родной курсор сайта убираем */
+.nc-badge-on #nc-cursor,
+.nc-badge-on #nc-cursor-dot{ opacity:0 !important; transition:opacity .25s ease }
+
+@media (hover:none),(max-width:860px){ .nc-badge{ display:none } }
+@media (prefers-reduced-motion:reduce){ .nc-badge i{ transition:opacity .2s ease } }
+
+/* ============================================================
+   СЦЕНА — многослойный параллакс.
+   Пейзаж на фоне, снимки в среднем плане и строка впереди едут
+   с разной скоростью: получается глубина, а не плоский сдвиг.
+   ============================================================ */
+.nc-scene{
+  position:relative; overflow:hidden;
+  min-height:clamp(600px,94vh,880px);
+  display:flex; align-items:center;
+  background:#161A0F;
+  padding:clamp(56px,8vh,96px) clamp(20px,5vw,80px);
+}
+/* фон: снимок работает текстурой под тёмной плитой, а не обоями —
+   640 px, растянутые на всю ширину, мылятся и секция выглядит пустой */
+.nc-scene__bg{
+  position:absolute; inset:-14% 0; z-index:0; will-change:transform;
+  transform:translate3d(0,var(--py,0px),0);
+  opacity:.42; filter:saturate(.62) contrast(1.04);
+}
+.nc-scene__bg img{ width:100%; height:100%; object-fit:cover; display:block }
+.nc-scene__veil{
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(16,20,10,.88),rgba(16,20,10,.52) 38%,rgba(16,20,10,.92)),
+    radial-gradient(78% 64% at 28% 46%,rgba(16,20,10,0),rgba(16,20,10,.72));
+}
+/* огромный герб — самый дальний слой, его почти не видно */
+.nc-scene__crest{
+  position:absolute; z-index:1; right:-4vw; top:50%;
+  width:min(62vh,520px); height:min(62vh,520px); margin-top:-31vh;
+  background:url('crest-cream.png') center/contain no-repeat;
+  opacity:.05; pointer-events:none;
+  will-change:transform; transform:translate3d(0,var(--py,0px),0);
+}
+
+.nc-scene__inner{
+  position:relative; z-index:3;
+  width:100%; max-width:1240px; margin:0 auto;
+  min-height:min(70vh,660px);
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+
+/* шапка разворота */
+.nc-scene__head{
+  display:flex; align-items:center; gap:16px;
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:11px; letter-spacing:.32em; text-transform:uppercase;
+  color:#E8D9B5;
+  will-change:transform; transform:translate3d(0,var(--py,0px),0);
+}
+.nc-scene__head i{ display:block; width:clamp(28px,5vw,74px); height:1px; background:rgba(232,217,181,.42) }
+.nc-scene__head em{ font-style:normal; color:rgba(232,217,181,.62) }
+
+/* текст разворота */
+.nc-scene__mid{
+  position:relative;
+  max-width:min(52%,620px);
+  margin:clamp(22px,4vh,46px) 0;
+  will-change:transform; transform:translate3d(0,var(--py,0px),0);
+}
+.nc-scene__q{
+  margin:0; color:#FBF6EC;
+  font-family:'Cormorant Garamond','Noto Serif Armenian',serif;
+  font-weight:300; font-size:clamp(32px,4.9vw,74px); line-height:1.04;
+  letter-spacing:-.015em;
+  text-shadow:0 14px 60px rgba(0,0,0,.6);
+}
+.nc-scene__note{
+  margin:clamp(18px,2.6vh,30px) 0 0;
+  max-width:46ch;
+  color:rgba(237,231,214,.72);
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:clamp(14px,1.15vw,16px); font-weight:300; line-height:1.9;
+}
+
+/* снимки среднего плана */
+.nc-scene__ph{
+  position:absolute; z-index:2; margin:0;
+  background:#FBF6EC; padding:9px;
+  box-shadow:0 46px 96px -40px rgba(0,0,0,.85);
+  will-change:transform;
+  transform:translate3d(0,var(--py,0px),0) rotate(var(--r,0deg));
+}
+.nc-scene__ph img{ display:block; width:100%; height:auto }
+.nc-scene__ph--a{
+  right:clamp(10px,16vw,290px); top:4%;
+  width:clamp(150px,19vw,274px); --r:-3.6deg;
+}
+.nc-scene__ph--b{
+  right:clamp(8px,3vw,54px); top:33%;
+  width:clamp(128px,15vw,218px); --r:4.2deg;
+}
+.nc-scene__ph--c{
+  right:clamp(14px,18vw,310px); bottom:1%;
+  width:clamp(112px,13vw,190px); --r:-6deg;
+  filter:none;
+}
+.nc-scene__ph--a img{ filter:grayscale(1) contrast(1.08) }
+
+/* факты понизу */
+.nc-scene__facts{
+  list-style:none; margin:0; padding:clamp(20px,3vh,34px) 0 0;
+  border-top:1px solid rgba(232,217,181,.18);
+  display:flex; flex-wrap:wrap; gap:clamp(22px,3.4vw,56px);
+  max-width:min(100%,640px);
+  will-change:transform; transform:translate3d(0,var(--py,0px),0);
+}
+.nc-scene__facts li{ display:block }
+.nc-scene__facts b{
+  display:block;
+  font-family:'Cormorant Garamond',serif; font-weight:300;
+  font-size:clamp(22px,2.4vw,34px); line-height:1; color:#E8D9B5;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.nc-scene__facts span{
+  display:block; margin-top:9px;
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:10px; letter-spacing:.26em; text-transform:uppercase;
+  color:rgba(237,231,214,.5);
+}
+
+@media (max-width:1100px){
+  .nc-scene__mid{ max-width:min(58%,520px) }
+  .nc-scene__ph--a{ right:clamp(8px,13vw,180px); top:3% }
+  .nc-scene__facts{ max-width:100% }
+}
+@media (max-width:860px){
+  .nc-scene{ min-height:auto; padding:clamp(56px,9vh,96px) 22px }
+  .nc-scene__inner{ display:flex; flex-direction:column }
+  .nc-scene__crest{ display:none }
+  .nc-scene__mid{ max-width:100%; margin:26px 0 30px; order:2 }
+  .nc-scene__head{ order:1 }
+  .nc-scene__facts{ order:4; gap:22px 34px }
+  .nc-scene__ph{ position:relative; order:3; align-self:center; margin:0 0 22px }
+  .nc-scene__ph--a{ width:52vw; right:auto; top:auto; align-self:flex-start }
+  .nc-scene__ph--b{ width:42vw; right:auto; top:auto; align-self:flex-end; margin-top:-60px }
+  .nc-scene__ph--c{ display:none }
+  .nc-scene__q{ font-size:clamp(32px,9vw,52px) }
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-scene__bg,.nc-scene__ph,.nc-scene__mid,.nc-scene__head,
+  .nc-scene__facts,.nc-scene__crest{ transform:none !important }
+}
+
+/* ============================================================
+   FAQ — «картотека»: асимметричная вёрстка, нумерация, счётчик.
+   Родную разметку не трогаем: всё держится на классах из слоя.
+   ============================================================ */
+#faq.nc-faq2 > div{ max-width:1180px !important }
+
+.nc-faq2__grid{
+  display:grid;
+  grid-template-columns:0.82fr 1.18fr;
+  gap:clamp(34px,5vw,92px);
+  align-items:start;
+}
+.nc-faq2__head{
+  text-align:left !important;
+  margin-bottom:0 !important;
+  position:sticky; top:124px;
+}
+.nc-faq2__head h2{ font-size:clamp(32px,3.9vw,58px) !important }
+
+/* счётчик открытого вопроса */
+.nc-faq2__count{
+  margin-top:clamp(26px,4vh,44px);
+  display:flex; align-items:baseline; gap:14px;
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:11px; letter-spacing:.3em; color:#8a8772;
+}
+.nc-faq2__count b{
+  font-family:'Cormorant Garamond',serif; font-weight:300;
+  font-size:clamp(38px,4.4vw,56px); letter-spacing:0; line-height:.9;
+  color:#B0894A; min-width:1.5em;
+  font-variant-numeric:tabular-nums;
+}
+.nc-faq2__count i{
+  display:block; width:clamp(30px,4vw,54px); height:1px;
+  background:rgba(46,59,30,.24); transform:translateY(-7px);
+}
+
+/* строки */
+.nc-faq2__list{ counter-reset:ncfaq; position:relative }
+.nc-faq2__list .nc-faq{
+  position:relative; counter-increment:ncfaq;
+  border-bottom:1px solid rgba(46,59,30,.12) !important;
+  transition:background .55s ease;
+}
+.nc-faq2__list .nc-faq::before{
+  content:counter(ncfaq,decimal-leading-zero);
+  position:absolute; left:2px; top:38px; z-index:1;
+  font-family:'Jost','DM Sans',sans-serif;
+  font-size:11px; letter-spacing:.2em; color:#B0894A;
+  opacity:.4; pointer-events:none;
+  transition:opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+}
+/* золотая черта слева у раскрытого вопроса */
+.nc-faq2__list .nc-faq::after{
+  content:''; position:absolute; left:-18px; top:0; bottom:0; width:1px;
+  background:#B0894A; transform:scaleY(0); transform-origin:top;
+  transition:transform .65s cubic-bezier(.2,.7,.2,1);
+  pointer-events:none;
+}
+.nc-faq2__list .nc-faq.nc-faq-on::after{ transform:scaleY(1) }
+
+.nc-faq2__list .nc-faq-q{
+  padding-left:48px !important; gap:28px !important;
+  transition:transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.nc-faq2__list .nc-faq-a{ padding-left:48px }
+
+.nc-faq2__list .nc-faq:hover::before{ opacity:.85 }
+.nc-faq2__list .nc-faq:hover .nc-faq-q{ transform:translateX(5px) }
+
+.nc-faq2__list .nc-faq.nc-faq-on{
+  background:linear-gradient(to right, rgba(176,137,74,.08), rgba(176,137,74,0) 68%);
+}
+.nc-faq2__list .nc-faq.nc-faq-on::before{ opacity:1; transform:translateX(2px) }
+.nc-faq2__list .nc-faq.nc-faq-on .nc-faq-q{ transform:translateX(5px) }
+/* открыто = минус: вертикальную палочку убираем, знак доворачиваем */
+.nc-faq2__list .nc-faq.nc-faq-on .nc-faq-ic{ transform:rotate(180deg) }
+.nc-faq2__list .nc-faq.nc-faq-on .nc-faq-v{ transform:scaleY(0) }
+
+/* ответ проявляется с лёгкой задержкой, а не просто выезжает */
+.nc-faq2__list .nc-faq-a p{
+  opacity:0; transform:translateY(12px);
+  transition:opacity .5s .14s ease, transform .65s .14s cubic-bezier(.2,.7,.2,1);
+}
+.nc-faq2__list .nc-faq.nc-faq-on .nc-faq-a p{ opacity:1; transform:none }
+
+@media (max-width:900px){
+  .nc-faq2__grid{ grid-template-columns:1fr; gap:30px }
+  .nc-faq2__head{ position:static; text-align:center !important }
+  .nc-faq2__count{ justify-content:center }
+  .nc-faq2__list .nc-faq::after{ left:-10px }
+  .nc-faq2__list .nc-faq-q{ padding-left:40px !important }
+  .nc-faq2__list .nc-faq-a{ padding-left:40px }
+  .nc-faq2__list .nc-faq::before{ top:28px }
+}
+@media (prefers-reduced-motion:reduce){
+  .nc-faq2__list .nc-faq-a p{ transition:none; opacity:1; transform:none }
+}

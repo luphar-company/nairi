@@ -1,0 +1,851 @@
+/* ═══════════════════════════════════════════════════════════════════
+   NAIRI — "OLD MONEY" LAYER
+   Sits on top of the builder markup and nairi-enhance.css.
+   Remove the two <link>/<script> lines in index.html to undo.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root{
+  --om-parchment:#F2EADB;
+  --om-paper:#F7F1E4;
+  --om-vellum:#EAE0CA;
+  --om-ink:#1E2416;
+  --om-green:#1F2A17;
+  --om-green-2:#2C3A21;
+  --om-oxblood:#5B1F1E;
+  --om-brass:#A8834A;
+  --om-brass-lt:#CDB283;
+  --om-muted:#6E6853;
+
+  --om-display:'IM Fell English','EB Garamond','Noto Serif Armenian',serif;   /* 17th-c. English printing type */
+  --om-italic:'IM Fell English','EB Garamond',serif;
+  --om-serif:'EB Garamond','IM Fell English','Noto Serif Armenian',serif;
+  --om-caps:'IM Fell English SC','EB Garamond',serif;                         /* true small capitals */
+  --om-script:'IM Fell English','EB Garamond',serif;
+}
+
+/* ─────────── paper & ground ─────────── */
+html, body{ background:var(--om-parchment) !important; }
+body::after{                                    /* fine paper grain over everything */
+  content:""; position:fixed; inset:0; z-index:2147483000; pointer-events:none;
+  opacity:.16; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .29  0 0 0 0 .2  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body::before{                                   /* soft library-lamp vignette */
+  content:""; position:fixed; inset:0; z-index:2147482999; pointer-events:none;
+  background:radial-gradient(ellipse 120% 90% at 50% 45%, transparent 60%, rgba(40,30,15,.16) 100%);
+}
+
+/* section grounds: parchment, vellum, and deep racing green */
+section[style*="background:#F4EDDF"], section[style*="background:#FBF6EC"], #about, #map, #gallery, #reviews, #instagram{ background-color:var(--om-parchment) !important; }
+section[style*="background:#EFE6D2"], #services, #lookbook, #gifts{ background-color:var(--om-vellum) !important; }
+#faq{ background-color:var(--om-paper) !important; }
+#horses, #contact{ background-color:var(--om-green) !important; }
+#nc-header.nc-hdr-top[style]{ }
+#nc-header{ border-bottom:1px solid transparent; }
+#nc-header[style*="rgba(244, 237, 223, 0.88)"], #nc-header[style*="rgba(244,237,223,.88)"]{
+  background:rgba(242,234,219,.94) !important;
+  border-bottom:1px solid rgba(168,131,74,.35) !important;
+  box-shadow:0 1px 0 rgba(168,131,74,.18), 0 4px 0 -3px rgba(168,131,74,.25) !important;  /* double hairline */
+}
+
+/* ─────────── typography (EN + RU — Armenian keeps Amar) ─────────── */
+html:not([lang="am"]):not([lang="hy"]) body{ font-family:var(--om-serif); }
+html:not([lang="am"]):not([lang="hy"]) .nc-cursor-host{ font-family:var(--om-serif) !important; }
+html:not([lang="am"]):not([lang="hy"]) [style*="'Jost'"]{ font-family:var(--om-serif) !important; }
+
+html:not([lang="am"]):not([lang="hy"]) h1,
+html:not([lang="am"]):not([lang="hy"]) h2{
+  font-family:var(--om-display) !important;
+  font-weight:400 !important;
+  letter-spacing:-.015em !important;
+  font-optical-sizing:auto;
+}
+html:not([lang="am"]):not([lang="hy"]) h3{
+  font-family:var(--om-display) !important; font-weight:400 !important; letter-spacing:-.005em !important;
+}
+html:not([lang="am"]):not([lang="hy"]) h1{ font-size:clamp(44px,8.2vw,118px) !important; line-height:1.02 !important; }
+
+/* italic accent on the last line of headings — tailor's flourish */
+html:not([lang="am"]):not([lang="hy"]) h2 em,
+html:not([lang="am"]):not([lang="hy"]) h1 em{ font-family:var(--om-italic); font-style:italic; color:var(--om-brass); }
+html:not([lang="am"]):not([lang="hy"]) h1,
+html:not([lang="am"]):not([lang="hy"]) h2,
+html:not([lang="am"]):not([lang="hy"]) h3{ font-kerning:normal; font-feature-settings:"liga","dlig","kern"; }
+
+/* paragraphs: book type */
+html:not([lang="am"]):not([lang="hy"]) p{
+  font-family:var(--om-serif) !important; font-weight:400 !important;
+  font-size:max(17px, 1em); letter-spacing:.005em;
+}
+html:not([lang="am"]):not([lang="hy"]) #about p[data-reveal]:first-of-type::first-letter{
+  font-family:var(--om-display); float:left; font-size:4.1em; line-height:.82;
+  padding:.06em .1em 0 0; color:var(--om-oxblood);
+}
+
+/* all tiny uppercase labels → engraved small caps */
+html:not([lang="am"]):not([lang="hy"]) [style*="text-transform:uppercase"],
+html:not([lang="am"]):not([lang="hy"]) .nc-desktop-nav a,
+html:not([lang="am"]):not([lang="hy"]) .nc-tab{
+  font-family:var(--om-caps) !important;
+  font-weight:500 !important;
+  text-transform:lowercase !important;          /* small caps glyphs, not shouty capitals */
+  font-size:max(13px, 1.08em) !important;
+  letter-spacing:.22em !important;
+}
+.nc-desktop-nav a{ position:relative; }
+.nc-desktop-nav a::after{
+  content:""; position:absolute; left:0; right:.2em; bottom:-6px; height:1px; background:var(--om-brass);
+  transform:scaleX(0); transform-origin:right; transition:transform .6s cubic-bezier(.2,.7,.2,1);
+}
+.nc-desktop-nav a:hover::after{ transform:scaleX(1); transform-origin:left; }
+
+/* colour accents */
+[style*="color:#B0894A"]{ color:var(--om-brass) !important; }
+[style*="background:#B0894A"]{ background:var(--om-brass) !important; }
+[style*="color:#2E3B1E"]{ color:var(--om-ink) !important; }
+[style*="color:#5a5749"]{ color:#4A4636 !important; }
+
+/* ─────────── shapes: no pills, no rounding — tailored edges ─────────── */
+.nc-cursor-host [style*="border-radius:100px"],
+.nc-cursor-host [style*="border-radius:12px"],
+.nc-cursor-host [style*="border-radius:3px"],
+.nc-cursor-host [style*="border-radius:2px"],
+.nc-segwrap, .nc-seg, .nc-seg-glider, .nc-tab, .nc-svc, .nc-gift-card,
+#nc-concierge, #nc-sound-wrap, #nc-sound-wrap *{ border-radius:0 !important; }
+
+/* buttons: engraved double rule */
+.nc-hero-btns a, .bk-trigger, .bk-form-submit, a[data-i18n="book_now"]{
+  position:relative; border-radius:0 !important;
+  outline:1px solid currentColor; outline-offset:4px;
+  transition:outline-offset .5s cubic-bezier(.2,.7,.2,1), background .4s, color .4s !important;
+}
+.nc-hero-btns a:hover, .bk-trigger:hover, .bk-form-submit:hover{ outline-offset:8px; }
+.nc-hero-btns a[data-i18n="book_now"]{ background:var(--om-paper) !important; color:var(--om-green) !important; outline-color:rgba(247,241,228,.6); }
+.nc-hero-btns a[data-i18n="discover"]{ outline-color:transparent; border-color:rgba(247,241,228,.7) !important; }
+
+/* cards: hairline frame inside, like a stationer's card */
+.nc-svc, .nc-gift-card{
+  box-shadow:inset 0 0 0 1px rgba(168,131,74,.28), 0 18px 40px -30px rgba(30,36,22,.55) !important;
+  background-color:var(--om-paper) !important;
+}
+.nc-svc::after, .nc-gift-card::after{
+  content:""; position:absolute; inset:7px; border:1px solid rgba(168,131,74,.22); pointer-events:none; z-index:3;
+}
+.nc-svc, .nc-gift-card{ position:relative; }
+
+/* chapter rule above each title: ——— II ——— (lines draw out from the numeral) */
+.om-rule{ display:flex; align-items:center; gap:14px; width:min(230px,52vw); margin:0 0 28px; color:var(--om-brass); }
+.om-rule::before, .om-rule::after{
+  content:""; flex:1; height:1px; background:currentColor;
+  transform:scaleX(0); transition:transform 1.4s cubic-bezier(.2,.7,.2,1) .2s;
+}
+.om-rule::before{ transform-origin:right; }
+.om-rule::after{ transform-origin:left; }
+.om-rule em{
+  font-style:normal; font-family:var(--om-caps); font-size:14px; letter-spacing:.12em; line-height:1;
+  opacity:0; transform:translateY(8px); transition:opacity .9s ease, transform 1s cubic-bezier(.2,.7,.2,1);
+}
+.om-rule.om-in::before, .om-rule.om-in::after{ transform:scaleX(1); }
+.om-rule.om-in em{ opacity:1; transform:none; }
+.om-rule--c{ margin-left:auto; margin-right:auto; }
+#contact .om-rule{ color:var(--om-brass-lt); }
+
+/* ─────────── motion: headings settle in, images unveil like a curtain ─────────── */
+h2 .om-w{ display:inline-block; overflow:hidden; vertical-align:top; padding:0 .04em .14em; margin:0 -.04em -.14em; }
+h2 .om-wi{
+  display:inline-block; transform:translate3d(0,112%,0) rotate(5deg); transform-origin:0 100%;
+  transition:transform 1.25s cubic-bezier(.19,1,.22,1); transition-delay:calc(var(--i,0) * 70ms + .1s);
+}
+h2.om-in .om-wi{ transform:none; }
+
+.om-veil{ clip-path:inset(0 0 100% 0); transition:clip-path 1.4s cubic-bezier(.7,0,.2,1); }
+.om-veil.om-in{ clip-path:inset(0 0 0 0); }
+.om-veil > img, .om-veil.om-bgimg{ transition:transform 2.4s cubic-bezier(.2,.7,.2,1); }
+.om-veil:not(.om-in) > img{ transform:scale(1.18); }
+
+/* hero monogram line under the title */
+.om-est{
+  display:block; margin-top:14px; color:var(--om-brass-lt);
+  font-family:var(--om-italic); font-style:italic; font-size:clamp(20px,2.2vw,30px); line-height:1; letter-spacing:.01em;
+  opacity:0; animation:ncHeroUp 1.4s 2.65s cubic-bezier(.2,.7,.2,1) forwards;
+}
+.om-est small{ font-family:var(--om-caps); font-size:.42em; letter-spacing:.32em; margin-left:.6em; vertical-align:middle; color:#E9DDC0; }
+
+/* ─────────── scroll ribbon: a brass hairline that fills as you read ─────────── */
+#om-progress{
+  position:fixed; top:0; left:0; right:0; height:2px; z-index:2147483001; pointer-events:none;
+  background:linear-gradient(90deg, var(--om-brass), var(--om-brass-lt), var(--om-brass));
+  transform-origin:left; transform:scaleX(var(--om-p,0));
+}
+
+/* ─────────── marquee of heraldic small caps ─────────── */
+.om-marquee{
+  overflow:hidden; background:var(--om-green); color:var(--om-brass-lt);
+  border-top:1px solid rgba(205,178,131,.4); border-bottom:1px solid rgba(205,178,131,.4);
+  box-shadow:inset 0 3px 0 -2px rgba(205,178,131,.25), inset 0 -3px 0 -2px rgba(205,178,131,.25);
+  padding:18px 0; position:relative; z-index:1;
+}
+.om-marquee__t{
+  display:flex; width:max-content; gap:0; white-space:nowrap;
+  font-family:var(--om-caps); font-size:clamp(18px,2vw,26px); letter-spacing:.24em;
+  transform:translate3d(var(--om-mx,0px),0,0) skewX(var(--om-skew,0deg)); will-change:transform;
+}
+.om-marquee__t span{ padding:0 1.1em; }
+.om-marquee__t b{ font-weight:400; font-style:italic; color:var(--om-paper); font-family:var(--om-italic); letter-spacing:0; font-size:1.1em; padding:0 .4em; }
+
+/* ═══════════ THE GALLOP — pinned chapter: cream → green ═══════════ */
+#nc-horse-anim, .nc-horse-ground{ display:none !important; }   /* retire the corner horse */
+
+#om-gallop{ position:relative; height:520vh; background:var(--om-parchment); }
+.om-g__stage{
+  position:absolute; top:0; left:0; right:0; height:100vh; overflow:hidden;
+  --bg:#F2EADB; --ink:#1F2A17; --accent:#A8834A;
+  background:var(--bg); color:var(--ink);
+}
+.om-g__stage.is-fixed{ position:fixed; z-index:5; }
+.om-g__stage.is-end{ top:auto; bottom:0; }
+/* ground — a single fine rule the horse runs on */
+.om-g__ground{ position:absolute; left:0; right:0; top:calc(50% + 38vh); height:1px; background:var(--ink); opacity:calc(var(--in,0) * .3); }
+.om-g__horse{
+  position:absolute; left:0; bottom:calc(50% - 38vh); display:block; max-width:none; z-index:4;
+  transform:translateX(var(--hx,30vw)) rotate(var(--lean,0deg)); transform-origin:60% 100%;
+  opacity:var(--in,0); will-change:transform;
+}
+
+/* sections: a near-still photograph, text crossing right → left.
+   Layering: headline (back) → photo → italic line (front) → horse.      */
+.om-s{ position:absolute; inset:0; visibility:hidden; pointer-events:none; }
+.om-s__h, .om-s__sub{ position:absolute; left:0; white-space:nowrap; }
+.om-s__h span, .om-s__sub span{ display:inline-block; will-change:transform; }
+.om-s__h{
+  top:max(118px,17vh); z-index:1;
+  font-family:var(--om-display); font-size:clamp(60px,9.5vw,164px); line-height:1; letter-spacing:-.02em;
+}
+.om-s__sub{
+  top:calc(max(118px,17vh) + clamp(60px,9.5vw,164px) * 1.12); z-index:3;
+  font-family:var(--om-italic); font-style:italic; font-size:clamp(26px,3.2vw,52px); line-height:1; color:var(--accent);
+}
+.om-s__h em{ font-family:var(--om-italic); font-style:italic; color:var(--accent); letter-spacing:-.01em; }
+.om-s__sub i{ display:inline-block; width:64px; height:1px; background:currentColor; vertical-align:middle; margin-right:22px; opacity:.7; }
+
+/* photographs: arched windows with a numbered plate caption */
+.om-s__ph{
+  position:absolute; top:max(140px,21vh); margin:0; z-index:2; opacity:0; will-change:transform,opacity;
+}
+.om-s__ph--r{ right:clamp(24px,6vw,120px); }
+.om-s__ph--l{ left:clamp(24px,6vw,120px); }
+/* arched window, no mat — the shadow follows the arch (drop-shadow on the parent) */
+.om-s__mat{ filter:drop-shadow(0 26px 30px rgba(20,26,14,.28)); }
+.om-s__img{
+  height:clamp(240px,48vh,540px); aspect-ratio:3/4; overflow:hidden; border-radius:999px 999px 0 0;
+  clip-path:inset(58% 36% 0 36% round 999px 999px 0 0);
+}
+.om-s__img img{
+  display:block; width:100%; height:100%; object-fit:cover; will-change:transform; transform-origin:50% 40%;
+  filter:sepia(.14) saturate(.8) contrast(1.05) !important; transition:none !important;
+}
+.om-s__ph figcaption{
+  display:flex; align-items:center; gap:12px; margin-top:16px; opacity:0;
+  font-family:var(--om-caps); font-size:12px; letter-spacing:.3em; text-transform:lowercase; color:var(--accent);
+}
+.om-s__ph figcaption{ justify-content:center; }
+.om-s__ph figcaption b{ font-family:var(--om-display); font-weight:400; font-size:15px; letter-spacing:.06em; text-transform:none; }
+.om-s__ph figcaption i{ width:28px; height:1px; background:currentColor; opacity:.6; }
+
+/* the track: a double rule, and a soft shadow travelling under the hooves */
+.om-g__ground::after{ content:""; position:absolute; left:0; right:0; top:5px; height:1px; background:inherit; opacity:.45; }
+.om-g__shadow{
+  position:absolute; left:0; top:calc(50% + 38vh - 9px); height:18px; width:calc(var(--om-hw,300px) * .62);
+  transform:translateX(calc(var(--hx,30vw) + var(--om-hw,300px) * .19));
+  background:radial-gradient(closest-side, rgba(18,22,12,.22), transparent);
+  opacity:var(--in,0); z-index:3; pointer-events:none; will-change:transform;
+}
+
+/* outro — once the chapter has turned green */
+.om-g__outro{
+  position:absolute; left:0; right:0; top:22%; text-align:center; display:grid; gap:14px; opacity:var(--outro,0);
+}
+.om-g__outro img{ width:74px; height:auto; margin:0 auto 6px; display:block; opacity:.9; }
+.om-g__outro span{ font-family:var(--om-caps); text-transform:lowercase; letter-spacing:.34em; font-size:15px; color:var(--accent); }
+.om-g__outro em{
+  font-family:var(--om-italic); font-style:italic; font-size:clamp(40px,5.4vw,84px); line-height:1;
+  transform:translateY(calc(24px * (1 - var(--outro,0)))); display:block;
+}
+
+@media (max-width:760px){
+  #om-gallop{ height:440vh; }
+  .om-s__img{ height:24vh; }
+  .om-g__shadow{ top:calc(50% + 36vh - 9px); }
+  .om-g__ground{ top:calc(50% + 36vh); }
+  .om-g__horse{ bottom:calc(50% - 36vh); }
+}
+@media (prefers-reduced-motion: reduce){
+  #om-gallop{ height:100vh; }
+  .om-g__stage{ --in:1; }
+}
+
+/* ─────────── photography: a little archival warmth, full colour on hover ─────────── */
+section:not(#top) img, .nc-svc > div:first-child, .nc-about-img, .nc-horse-img, .nc-cl__w *{
+  filter:sepia(.16) saturate(.84) contrast(1.04);
+  transition:filter 1.1s ease, transform 2.4s cubic-bezier(.2,.7,.2,1);
+}
+section:not(#top) img:hover, .nc-svc:hover > div:first-child, .nc-horse-img:hover{ filter:none; }
+
+/* ─────────── inertia scroll (Lenis) ─────────── */
+html.lenis, html.lenis body{ height:auto; }
+html.lenis{ scroll-behavior:auto !important; }
+.lenis.lenis-stopped{ overflow:hidden; }
+
+@media (prefers-reduced-motion: reduce){
+  h2 .om-wi{ transform:none; transition:none; }
+  .om-veil{ clip-path:none; }
+  .om-marquee__t{ transform:none; }
+}
+
+/* ═══════════ HEADER — lighter, centred crest, follows the page colour ═══════════ */
+/* trimmed: no weather/clock, About & Reviews live in the page, not the bar */
+#nc-header #nc-widget,
+#nc-header #nc-widget + span,
+#nc-header nav a[href="#about"],
+#nc-header nav a[href="#reviews"]{ display:none !important; }
+
+@media (min-width:881px){
+  #nc-header{
+    display:grid !important; grid-template-columns:1fr auto 1fr; align-items:center;
+    padding-left:clamp(24px,4vw,64px) !important; padding-right:clamp(24px,4vw,64px) !important;
+  }
+  #nc-header > a[href="#top"]{ grid-column:2; grid-row:1; justify-self:center; }
+  #nc-header > nav.nc-desktop-nav{ grid-column:1; grid-row:1; justify-self:start; gap:34px !important; }
+  #nc-header > div.nc-desktop-nav{ grid-column:3; grid-row:1; justify-self:end; gap:18px !important; }
+  #nc-header > div.nc-desktop-nav > span{ display:none; }                 /* stray divider */
+}
+#nc-header .nc-brand-wrapper{ gap:0; }
+#nc-header .nc-brand-wrapper > span{ display:none !important; }          /* crest only, no wordmark */
+#nc-header #nc-hdr-crest{ width:48px !important; height:48px !important; }
+#nc-header #nc-hdr-name{ font-family:var(--om-display) !important; font-weight:400 !important; font-size:22px !important; }
+#nc-header #nc-hdr-sub{ font-family:var(--om-caps); letter-spacing:.3em !important; }
+
+/* quieter language switch and a slim, single-rule Book button */
+#nc-header [data-lang]{ padding:4px 5px !important; font-family:var(--om-caps); font-size:12px; }
+#nc-header [data-lang] + span{ opacity:.5; }
+#nc-header a[data-i18n="book_now"]{
+  outline:none !important; padding:10px 20px !important; font-size:12px !important;
+  background:transparent !important; color:var(--om-ink) !important; border:1px solid currentColor !important;
+}
+#nc-header a[data-i18n="book_now"]:hover{ background:var(--om-ink) !important; color:var(--om-paper) !important; }
+
+/* over green: the bar turns racing green, type turns cream */
+#nc-header{ transition:background .6s ease, border-color .6s ease, padding .55s ease, box-shadow .5s ease !important; }
+#nc-header.om-hdr-dark:not(.nc-hdr-top){
+  background:rgba(31,42,23,.92) !important;
+  border-bottom-color:rgba(205,178,131,.28) !important;
+  box-shadow:0 1px 0 rgba(205,178,131,.16) !important;
+}
+#nc-header.om-hdr-dark:not(.nc-hdr-top) nav a,
+#nc-header.om-hdr-dark:not(.nc-hdr-top) #nc-hdr-name,
+#nc-header.om-hdr-dark:not(.nc-hdr-top) [data-lang].nc-lang-on,
+#nc-header.om-hdr-dark:not(.nc-hdr-top) a[data-i18n="book_now"]{ color:#F0E7D2 !important; }
+#nc-header.om-hdr-dark:not(.nc-hdr-top) #nc-hdr-sub,
+#nc-header.om-hdr-dark:not(.nc-hdr-top) [data-lang]{ color:rgba(240,231,210,.6) !important; }
+#nc-header.om-hdr-dark:not(.nc-hdr-top) a[data-i18n="book_now"]:hover{ background:#F0E7D2 !important; color:var(--om-green) !important; }
+#nc-header.om-hdr-dark:not(.nc-hdr-top) .nc-burger span{ background:#F0E7D2 !important; }
+#nc-header nav a, #nc-header #nc-hdr-name, #nc-header #nc-hdr-sub, #nc-header [data-lang], #nc-header a[data-i18n="book_now"]{
+  transition:color .6s ease, background .35s ease !important;
+}
+
+/* the green bar needs the cream crest */
+#nc-header.om-hdr-dark:not(.nc-hdr-top) #nc-hdr-crest{ content:url('crest-cream.png'); }
+
+/* ═══════════ LOADER — crest only, then it flies into the navbar ═══════════ */
+#nc-preloader > div{ display:none !important; }                       /* no wordmark, no rule */
+#nc-preloader{ background:var(--om-parchment) !important; }
+#nc-preloader > img{
+  width:clamp(110px,15vw,170px) !important;
+  animation:omCrestRise 1.5s .15s cubic-bezier(.25,.6,.25,1) both !important;
+}
+/* the crest simply comes into focus: soft fade, blur clearing, a slow settle */
+@keyframes omCrestRise{
+  from{ opacity:0; filter:blur(10px); transform:scale(1.06); }
+  55%{ opacity:1; }
+  to{ opacity:1; filter:blur(0); transform:scale(1); }
+}
+/* the builder fades the loader at 2.5 s — hold it while our hand-off runs */
+html.om-pre #nc-preloader{ opacity:1 !important; visibility:visible !important; transition:none !important; }
+html.om-pre-fly #nc-preloader > img{ visibility:hidden !important; }
+html.om-pre-done #nc-preloader{ display:none !important; }
+.om-pre__fly{ position:fixed; z-index:2147483002; pointer-events:none; transform-origin:50% 50%; will-change:transform; }
+.om-pre__fly img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.om-pre__fly img + img{ opacity:0; }
+
+/* header crest waits for the flying crest to land (no double crest) */
+html.om-pre #nc-hdr-crest, html.om-pre-fly #nc-hdr-crest{ visibility:hidden; }
+.nc-brand-wrapper{ animation:none !important; opacity:1 !important; }
+
+/* ═══════════ HERO — the arch that opens ═══════════ */
+html.om-hero #top{
+  height:230vh !important; min-height:0 !important; display:block !important; overflow:visible !important;
+  background:var(--om-parchment);
+}
+/* every hero layer is one screen tall and pinned together */
+html.om-hero #top > *{ position:absolute !important; top:0; left:0; right:0; height:100vh; }
+html.om-hero #top.om-fix > *{ position:fixed !important; }
+html.om-hero #top.om-end > *{ top:auto !important; bottom:0 !important; }
+
+/* the film, cut as an arched window that widens to full bleed */
+html.om-hero #nc-herobg{
+  transform:none !important;                                    /* builder parallax off */
+  clip-path:inset(var(--om-at,16vh) var(--om-al,29vw) 0 var(--om-al,29vw) round var(--om-ar,21vw) var(--om-ar,21vw) 0 0);
+}
+html.om-hero #nc-hero-video{ transform:scale(var(--om-vs,1.14)); filter:brightness(.78) saturate(.9) contrast(1.04) !important; }
+html.om-hero #nc-herobg .nc-kin, html.om-hero #top .nc-ticks, html.om-hero #top .nc-hero-crest,
+html.om-hero #top .nc-moment{ display:none !important; }
+/* the old full-screen gradients would grey the cream around the arch */
+html.om-hero #top > div:not(#nc-herobg):not(:has(> h1)):not(.om-seal){ display:none !important; }
+
+/* headline centred in the arch; the rest arrives as it opens */
+html.om-hero #top > div:has(> h1){
+  opacity:1 !important; z-index:2; display:flex !important; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; max-width:none !important; padding:calc(var(--om-at,16vh) * .6 + 4vh) 6vw 0 !important;
+}
+html.om-hero #top h1{
+  max-width:min(var(--om-aw,42vw), 15ch); margin:0 auto;
+  font-size:clamp(40px,5.2vw,92px) !important; line-height:1.04 !important;
+}
+html.om-hero #top h1 + .om-est,
+html.om-hero #top > div:has(> h1) > p,
+html.om-hero #top .nc-hero-btns{
+  opacity:var(--om-rev,0) !important; transform:translateY(calc(18px * (1 - var(--om-rev,0)))) !important; animation:none !important;
+  margin-left:auto !important; margin-right:auto !important; justify-content:center;
+}
+html.om-hero #top > div:has(> h1) > p{ max-width:46ch !important; }
+
+/* the seal at the sill — slowly turning */
+html.om-hero #top > .om-seal{ z-index:3; pointer-events:none; }
+.om-seal a{
+  position:absolute; left:50%; bottom:clamp(22px,5vh,48px); width:108px; height:108px; margin-left:-54px;
+  display:grid; place-items:center; pointer-events:auto; color:#F4EBD5; text-decoration:none;
+}
+.om-seal svg{ position:absolute; inset:0; width:100%; height:100%; animation:omSeal 22s linear infinite; overflow:visible; }
+.om-seal text{ font-family:var(--om-caps); font-size:11.5px; letter-spacing:.24em; fill:currentColor; }
+.om-seal span{
+  width:40px; height:40px; border:1px solid rgba(244,235,213,.6); border-radius:50%; display:grid; place-items:center;
+  font-family:var(--om-display); font-size:16px; transition:background .4s, color .4s;
+}
+.om-seal a:hover span{ background:#F4EBD5; color:var(--om-green); }
+@keyframes omSeal{ to{ transform:rotate(360deg); } }
+
+/* the bar over the cream hero reads dark (the builder makes it cream-on-video) */
+html.om-hero:not(.om-hero-full) #nc-header.nc-hdr-top nav a,
+html.om-hero:not(.om-hero-full) #nc-header.nc-hdr-top [data-lang].nc-lang-on,
+html.om-hero:not(.om-hero-full) #nc-header.nc-hdr-top a[data-i18n="book_now"]{ color:var(--om-ink) !important; }
+html.om-hero:not(.om-hero-full) #nc-header.nc-hdr-top [data-lang]{ color:rgba(30,36,22,.5) !important; }
+html.om-hero:not(.om-hero-full) #nc-header.nc-hdr-top .nc-burger span{ background:var(--om-ink) !important; }
+html.om-hero.om-hero-full #nc-header.nc-hdr-top nav a,
+html.om-hero.om-hero-full #nc-header.nc-hdr-top a[data-i18n="book_now"]{ color:#F4EBD5 !important; }
+html.om-hero.om-hero-full #nc-header.nc-hdr-top #nc-hdr-crest{ content:url('crest-cream.png'); }
+
+@media (max-width:760px){
+  html.om-hero #top{ height:200vh !important; }
+  .om-seal a{ width:88px; height:88px; margin-left:-44px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .om-seal svg{ animation:none; }
+}
+
+/* loader and hero share one colour: the time-of-day light veil (enhance layer,
+   multiply, z 99) also passes over the loader (z 200), so the cream matches
+   exactly at dawn, day, dusk and night */
+.nc-daylight{ z-index:201 !important; }
+
+/* ═══════════ STABLE — Meet Our Horses: simple, typographic, moving ═══════════ */
+#horses{ background:var(--om-green) !important; }
+#horses.om-hfade{ background:var(--om-hb) !important; }
+#horses.nc-wm::before{ display:none !important; }                      /* no watermark */
+
+/* the photograph: clean rectangle, unveiled sideways, settling slowly */
+#horses .nc-horse-img{
+  border-radius:0 !important; box-shadow:none !important;
+  height:min(560px,66vh) !important;
+  filter:sepia(.12) saturate(.85) contrast(1.04);
+  clip-path:inset(0 0 0 0);
+  transition:clip-path 1.3s cubic-bezier(.77,0,.18,1), transform 2.2s cubic-bezier(.2,.7,.2,1) !important;
+}
+#nc-horse-track > div:not(.om-on) .nc-horse-img{ clip-path:inset(0 0 0 100%); transform:scale(1.08); }
+#nc-horse-track > div.om-on .nc-horse-img{ clip-path:inset(0 0 0 0); transform:none; }
+
+/* the text: breed, name, hairline, description */
+#horses .nc-horse-inner > div:last-child > div:first-child{
+  font-family:var(--om-caps) !important; font-size:14px !important; letter-spacing:.28em !important;
+  color:var(--om-brass-lt) !important; text-transform:lowercase !important;
+}
+#horses .nc-horse-inner h3{
+  font-family:var(--om-display) !important; font-size:clamp(56px,7vw,112px) !important; letter-spacing:-.01em !important;
+  margin-top:20px !important; color:#F4EBD5 !important;
+}
+#horses .nc-horse-inner > div:last-child > div:nth-child(3){
+  width:64px !important; background:rgba(205,178,131,.7) !important; margin:30px 0 !important;
+  transform-origin:left; transition:transform 1.1s cubic-bezier(.2,.7,.2,1) !important;
+}
+#horses .nc-horse-inner p{
+  font-family:var(--om-serif) !important; font-style:italic; font-size:20px !important; line-height:1.7 !important; color:#DCD3BD !important;
+}
+
+/* each line appears from behind a mask, one after another */
+#nc-horse-track > div .nc-horse-inner > div:last-child > :not(:nth-child(3)){
+  clip-path:inset(0 0 0 0); transition:clip-path 1s cubic-bezier(.2,.7,.2,1), transform 1.1s cubic-bezier(.2,.7,.2,1), opacity .8s ease;
+}
+#nc-horse-track > div:not(.om-on) .nc-horse-inner > div:last-child > :not(:nth-child(3)){ clip-path:inset(0 0 100% 0); transform:translateY(30px); opacity:0; }
+#nc-horse-track > div.om-on .nc-horse-inner > div:last-child > :not(:nth-child(3)){ clip-path:inset(0 0 -20% 0); transform:none; opacity:1; }
+#nc-horse-track > div:not(.om-on) .nc-horse-inner > div:last-child > :nth-child(3){ transform:scaleX(0); }
+#nc-horse-track > div.om-on .nc-horse-inner > div:last-child > :nth-child(3){ transform:scaleX(1); }
+#nc-horse-track > div.om-on .nc-horse-inner > div:last-child > :nth-child(1){ transition-delay:.45s; }
+#nc-horse-track > div.om-on .nc-horse-inner > div:last-child > :nth-child(2){ transition-delay:.55s; }
+#nc-horse-track > div.om-on .nc-horse-inner > div:last-child > :nth-child(3){ transition-delay:.75s; }
+#nc-horse-track > div.om-on .nc-horse-inner > div:last-child > :nth-child(4){ transition-delay:.85s; }
+
+/* controls: thin arrows and a simple count */
+#horses .om-hnav{ align-items:center; gap:18px !important; }
+#horses .om-hnav::before{
+  content:attr(data-om-count); order:1; font-family:var(--om-display); font-size:17px; letter-spacing:.12em; color:#F0E7D2;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+#horses .om-hnav [data-horse="prev"]{ order:0; }
+#horses .om-hnav [data-horse="next"]{ order:2; }
+#horses [data-horse]{
+  width:52px !important; height:52px !important; border:1px solid rgba(205,178,131,.45) !important; color:var(--om-brass-lt) !important;
+  font-family:var(--om-display) !important; font-size:18px !important; transition:background .4s, color .4s, border-color .4s !important;
+}
+#horses [data-horse]:hover{ background:var(--om-brass-lt) !important; color:var(--om-green) !important; border-color:var(--om-brass-lt) !important; }
+
+/* a hairline under the carousel that fills to the current horse */
+#horses .om-htrack{ position:relative; padding-bottom:40px; }
+#horses .om-htrack::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
+  background:linear-gradient(90deg, var(--om-brass-lt) calc(var(--om-hp,.25) * 100%), rgba(205,178,131,.18) 0);
+  transition:background .8s ease;
+}
+@media (max-width:860px){
+  #horses .nc-horse-img{ height:44vh !important; }
+}
+
+/* ═══════════ STABLE → ESTATE — the gate opens ═══════════ */
+.nc-scene.om-gate{ background:var(--om-green) !important; }
+.nc-scene.om-gate .nc-scene__crest{ display:none !important; }             /* no ornament */
+.nc-scene.om-gate::before{                                                  /* the green wall with an arched opening */
+  content:""; position:absolute; z-index:2; pointer-events:none;
+  top:var(--om-gt,16vh); left:50%; width:var(--om-gw,44vw); height:calc(100% + 40px);
+  transform:translateX(-50%);
+  border-radius:var(--om-gr,22vw) var(--om-gr,22vw) 0 0;
+  box-shadow:0 0 0 200vmax var(--om-green);
+}
+.nc-scene.om-gate .nc-scene__inner{ opacity:calc(.15 + .85 * var(--om-go,0)); transition:opacity .2s linear; }
+/* let the estate photograph read through the gate (the veil was nearly black) */
+.nc-scene.om-gate .nc-scene__veil{
+  opacity:1 !important;
+  /* dark where the words are (left, and the figures along the bottom), clear where the photo should breathe */
+  background:
+    linear-gradient(to top, rgba(14,19,9,.85) 0%, rgba(14,19,9,0) 38%),
+    linear-gradient(90deg, rgba(14,19,9,.88) 0%, rgba(14,19,9,.72) 38%, rgba(14,19,9,.3) 70%, rgba(14,19,9,.18) 100%) !important;
+}
+.nc-scene.om-gate .nc-scene__inner{ text-shadow:0 1px 18px rgba(10,14,6,.55); }
+.nc-scene.om-gate .nc-scene__bg{ opacity:.92 !important; filter:brightness(.82) !important; }   /* the estate photo, true colours, no cream showing through */
+
+/* Meet Our Horses: colours follow the green → cream ease (vars set by stableBgTick) */
+#horses.om-hfade h2, #horses.om-hfade .nc-horse-inner h3, #horses.om-hfade .om-hnav::before{ color:var(--om-hink) !important; }
+#horses.om-hfade [data-i18n="horses_eyebrow"],
+#horses.om-hfade .nc-horse-inner > div:last-child > div:first-child{ color:var(--om-hacc) !important; }
+#horses.om-hfade .nc-horse-inner p{ color:var(--om-hsoft) !important; }
+#horses.om-hfade .nc-horse-inner > div:last-child > div:nth-child(3){ background:var(--om-hacc) !important; }
+#horses.om-hfade [data-horse]{ color:var(--om-hink) !important; border-color:color-mix(in srgb, var(--om-hacc) 70%, transparent) !important; }
+#horses.om-hfade [data-horse]:hover{ background:var(--om-hink) !important; color:var(--om-hb) !important; }
+#horses.om-hfade .om-htrack::after{ background:linear-gradient(90deg, var(--om-hacc) calc(var(--om-hp,.25) * 100%), color-mix(in srgb, var(--om-hacc) 22%, transparent) 0); }
+
+/* the gate after the stable now opens in cream */
+.nc-scene.om-gate{ background:#141B0E !important; }            /* dark behind the photo; the cream wall comes from ::before */
+.nc-scene.om-gate::before{ box-shadow:0 0 0 200vmax var(--om-parchment) !important; }
+
+/* as the finished gallop turns cream with the stable, its cream horse and outro step back */
+.om-g__stage.is-end .om-g__horse{ opacity:calc(var(--in,1) * (1 - var(--om-fade,0))); }
+.om-g__stage.is-end .om-g__shadow{ opacity:calc(1 - var(--om-fade,0)); }
+.om-g__stage.is-end .om-g__ground{ opacity:calc(.3 * (1 - var(--om-fade,0))); }
+
+/* horse photographs in their true colours — no sepia/cream grading */
+#horses .nc-horse-img, #horses .nc-horse-img:hover{ filter:none !important; }
+
+/* ═══════════ THE GROUNDS — Explore the Estate ═══════════ */
+#map{ padding-bottom:clamp(70px,9vh,120px) !important; }
+
+/* the map floats on the page — no box — and settles in softly */
+#map .om-mapdraw{ background:transparent !important; border:none !important; padding:0 !important; }
+#map .om-mapdraw > svg{
+  opacity:0; transform:translateY(24px) scale(.985); filter:blur(6px);
+  transition:opacity 1.4s ease .1s, transform 1.8s cubic-bezier(.2,.7,.2,1) .1s, filter 1.4s ease .1s;
+}
+#map .om-mapdraw.om-in > svg{ opacity:1; transform:none; filter:none; }
+#map .om-mapdraw svg text{ font-family:var(--om-caps) !important; font-size:13px; letter-spacing:4px; fill:var(--om-brass); text-transform:lowercase; }
+
+/* markers: cream roundels with a Fell numeral, a fine brass ring; green when chosen */
+#nc-map-pts{ counter-reset:mpt; }
+#map .nc-map-pt{ counter-increment:mpt; opacity:0; transform:translate(-50%,-50%) scale(.6); transition:opacity .6s ease, transform .8s cubic-bezier(.3,1.5,.5,1) !important; }
+#map .om-mapdraw.om-in .nc-map-pt{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+#map .om-mapdraw.om-in .nc-map-pt:nth-child(1){ transition-delay:.9s !important; }
+#map .om-mapdraw.om-in .nc-map-pt:nth-child(2){ transition-delay:1.02s !important; }
+#map .om-mapdraw.om-in .nc-map-pt:nth-child(3){ transition-delay:1.14s !important; }
+#map .om-mapdraw.om-in .nc-map-pt:nth-child(4){ transition-delay:1.26s !important; }
+#map .om-mapdraw.om-in .nc-map-pt:nth-child(5){ transition-delay:1.38s !important; }
+#map .om-mapdraw.om-in .nc-map-pt:nth-child(6){ transition-delay:1.5s !important; }
+#map .nc-map-pt__ring{ display:none !important; }                             /* no pulsing */
+#map .nc-map-pt__dot{
+  width:30px !important; height:30px !important; border-radius:50% !important;
+  background:var(--om-paper) !important; box-shadow:0 0 0 1px var(--om-brass), 0 6px 14px -6px rgba(30,36,22,.45) !important;
+  display:grid !important; place-items:center; transition:background .35s, color .35s, transform .45s cubic-bezier(.3,1.5,.5,1) !important;
+}
+#map .nc-map-pt__dot::after{ content:counter(mpt); font-family:var(--om-display); font-size:15px; line-height:1; color:var(--om-ink); }
+#map .nc-map-pt:hover .nc-map-pt__dot,
+#map .nc-map-pt--active .nc-map-pt__dot{ background:var(--om-green) !important; transform:scale(1.18) !important; box-shadow:0 0 0 1px var(--om-green), 0 0 0 6px rgba(168,131,74,.22) !important; }
+#map .nc-map-pt:hover .nc-map-pt__dot::after,
+#map .nc-map-pt--active .nc-map-pt__dot::after{ color:#F0E7D2; }
+
+/* hover card in the house type */
+#nc-map-tip > div{ border-radius:0 !important; border-color:rgba(168,131,74,.35) !important; }
+#nc-map-tip-num{ font-family:var(--om-caps) !important; text-transform:lowercase !important; font-size:13px !important; color:var(--om-brass) !important; }
+#nc-map-tip-title{ font-family:var(--om-display) !important; font-size:24px !important; color:var(--om-ink) !important; }
+#nc-map-tip-desc{ font-family:var(--om-serif) !important; font-style:italic; font-size:15px !important; color:#4A4636 !important; }
+
+/* the list as an index */
+#map .om-maplist .nc-map-link{ position:relative; padding:20px 4px !important; border-top-color:rgba(30,36,22,.12) !important; }
+#map .om-maplist .nc-map-link > span:first-child{ display:none !important; }   /* bullets off: the numbers lead */
+#map .om-maplist .nc-map-link > span:nth-child(2){
+  font-family:var(--om-display) !important; font-size:26px !important; color:var(--om-ink) !important;
+  transition:transform .6s cubic-bezier(.2,.7,.2,1), color .4s !important;
+}
+#map .om-maplist .nc-map-link > span:last-child{ font-family:var(--om-display) !important; font-size:15px !important; letter-spacing:.08em !important; color:var(--om-brass) !important; order:-1; width:34px; }
+#map .om-maplist .nc-map-link::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--om-brass);
+  transform:scaleX(0); transform-origin:left; transition:transform .8s cubic-bezier(.2,.7,.2,1);
+}
+#map .om-maplist .nc-map-link:hover > span:nth-child(2){ transform:translateX(14px); }
+#map .om-maplist .nc-map-link:hover::after{ transform:scaleX(1); }
+/* rows rise in, one after another */
+#map .om-maplist .nc-map-link{ opacity:0; transform:translateY(18px); transition:opacity .8s ease, transform 1s cubic-bezier(.2,.7,.2,1) !important; }
+#map .om-maplist.om-in .nc-map-link{ opacity:1; transform:none; }
+#map .om-maplist.om-in .nc-map-link:nth-child(2){ transition-delay:.08s !important; }
+#map .om-maplist.om-in .nc-map-link:nth-child(3){ transition-delay:.16s !important; }
+#map .om-maplist.om-in .nc-map-link:nth-child(4){ transition-delay:.24s !important; }
+#map .om-maplist.om-in .nc-map-link:nth-child(5){ transition-delay:.32s !important; }
+#map .om-maplist.om-in .nc-map-link:nth-child(6){ transition-delay:.4s !important; }
+@media (prefers-reduced-motion: reduce){
+  #map .om-mapdraw > svg{ opacity:1; transform:none; filter:none; }
+  #map .nc-map-pt, #map .om-maplist .nc-map-link{ opacity:1; transform:none; }
+}
+/* estate scene type: brighter and in the house faces, so it never melts into the photo */
+.nc-scene.om-gate .nc-scene-q{ font-family:var(--om-display) !important; font-size:clamp(26px,2.6vw,38px) !important; color:#FBF6EC !important; }
+.nc-scene.om-gate .nc-scene-note{ color:#EAE2CC !important; font-size:18px !important; }
+.nc-scene.om-gate .nc-scene-eye{ color:#E8D9B5 !important; }
+.nc-scene.om-gate .nc-scene-c{ color:rgba(232,217,181,.9) !important; }
+.nc-scene.om-gate .nc-scene-estL, .nc-scene.om-gate .nc-scene-altL, .nc-scene.om-gate .nc-scene-coordL{ color:rgba(237,231,214,.85) !important; }
+
+/* navbar over the hero: no background at all — dark type over the cream,
+   cream type (and the cream crest) once the film fills the screen */
+html.om-in-hero #nc-header{
+  background:transparent !important; box-shadow:none !important; border-bottom-color:transparent !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+html.om-in-hero:not(.om-hero-full) #nc-header nav a,
+html.om-in-hero:not(.om-hero-full) #nc-header [data-lang].nc-lang-on,
+html.om-in-hero:not(.om-hero-full) #nc-header a[data-i18n="book_now"]{ color:var(--om-ink) !important; }
+html.om-in-hero:not(.om-hero-full) #nc-header [data-lang]{ color:rgba(30,36,22,.5) !important; }
+html.om-in-hero.om-hero-full #nc-header nav a,
+html.om-in-hero.om-hero-full #nc-header [data-lang].nc-lang-on,
+html.om-in-hero.om-hero-full #nc-header a[data-i18n="book_now"]{ color:#F4EBD5 !important; }
+html.om-in-hero.om-hero-full #nc-header [data-lang]{ color:rgba(244,235,213,.6) !important; }
+html.om-in-hero.om-hero-full #nc-header a[data-i18n="book_now"]:hover{ background:#F4EBD5 !important; color:var(--om-green) !important; }
+html.om-in-hero.om-hero-full #nc-header .nc-burger span{ background:#F4EBD5 !important; }
+html.om-in-hero.om-hero-full #nc-header #nc-hdr-crest{ content:url('crest-cream.png'); }
+/* corner shading on the film itself: just enough darkness where the navbar sits */
+html.om-hero #nc-herobg::before{
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:
+    radial-gradient(ellipse 46% 30% at 0% 0%, rgba(12,16,8,.55), rgba(12,16,8,0) 70%),
+    radial-gradient(ellipse 46% 30% at 100% 0%, rgba(12,16,8,.55), rgba(12,16,8,0) 70%);
+}
+
+/* ═══════════ "View" — the site's own cursor circle becomes the label ═══════════ */
+.nc-badge{ display:none !important; }                                   /* no separate badge */
+html.nc-badge-on #nc-cursor{
+  opacity:1 !important; width:64px !important; height:64px !important;
+  background:rgba(31,42,23,.88) !important; border-color:rgba(205,178,131,.6) !important;
+  display:grid !important; place-items:center;
+}
+html.nc-badge-on #nc-cursor-dot{ opacity:0 !important; }
+#nc-cursor{ transition:width .5s cubic-bezier(.2,.7,.2,1), height .5s cubic-bezier(.2,.7,.2,1), background .4s ease, border-color .4s ease, opacity .3s ease !important; }
+#nc-cursor::after{
+  content:attr(data-view); font-family:var(--om-italic); font-style:italic; font-size:14px; line-height:1; color:#F4EBD5;
+  opacity:0; transform:scale(.7); transition:opacity .3s ease, transform .45s cubic-bezier(.2,.7,.2,1);
+}
+html.nc-badge-on #nc-cursor::after{ opacity:1; transform:none; transition-delay:.08s; }
+
+/* ═══════════ THE GIFT OF NAIRI — engraved invitation cards ═══════════ */
+#gifts .nc-gift-grid{ gap:clamp(24px,3vw,44px) !important; align-items:start; }
+/* undo the generic stationery frame — the card face itself is the object */
+#gifts .nc-gift-card{ background:none !important; box-shadow:none !important; }
+#gifts .nc-gift-card::after{ display:none !important; }
+
+/* the card face */
+#gifts .nc-gift-card > div:first-child{
+  aspect-ratio:1.42/1 !important; border:none !important; border-radius:0 !important;
+  background:linear-gradient(150deg,#26331B,#18200F) !important;
+  box-shadow:0 30px 60px -34px rgba(20,26,14,.65), 0 2px 6px -2px rgba(20,26,14,.25) !important;
+  transition:transform .8s cubic-bezier(.2,.7,.2,1), box-shadow .8s ease !important;
+}
+#gifts .nc-gift-card > div:first-child::after{                   /* fine inset gold hairline */
+  content:""; position:absolute; inset:10px; border:1px solid rgba(205,178,131,.42); pointer-events:none; z-index:2;
+  transition:border-color .8s ease;
+}
+#gifts .nc-gift-card > div:first-child > div:first-child{        /* the photograph beneath */
+  opacity:.3 !important; transition:transform 1.8s cubic-bezier(.2,.7,.2,1), opacity .8s ease !important;
+}
+#gifts .nc-gift-card > div:first-child > div:nth-child(2){ padding:28px 30px 24px !important; z-index:3; }
+#gifts .nc-gift-card img{ height:34px !important; }
+#gifts .nc-gift-card > div:first-child span{
+  font-family:var(--om-caps) !important; text-transform:lowercase !important; letter-spacing:.24em !important;
+  font-size:12px !important; color:#E8D9B5 !important; white-space:nowrap;
+}
+#gifts [data-i18n$="_name"]{
+  font-family:var(--om-display) !important; font-size:clamp(22px,1.9vw,28px) !important; line-height:1.1 !important;
+  color:#F4EBD5 !important; max-width:17ch; text-wrap:balance;
+}
+#gifts .nc-gift-card > div:first-child > div:nth-child(2) > div:last-child > div:last-child{ margin-top:14px !important; gap:12px; }
+#gifts .nc-gift-card > div:first-child > div:nth-child(2) > div:last-child > div:last-child > span:last-child{
+  font-family:var(--om-display) !important; font-size:19px !important; color:#E8D9B5 !important;
+  letter-spacing:.02em !important; text-transform:none !important;
+}
+
+/* beneath the card: italic note and a quiet Select */
+#gifts .nc-gift-card > div:last-child{ margin-top:22px !important; align-items:baseline !important; gap:18px; padding:0 2px; }
+#gifts .nc-gift-card > div:last-child p{
+  font-family:var(--om-serif) !important; font-style:italic; font-size:16px !important; line-height:1.55 !important; color:#4A4636 !important;
+}
+#gifts [data-i18n="gift_select"]{
+  position:relative; font-family:var(--om-caps) !important; text-transform:lowercase !important; font-size:13px !important;
+  letter-spacing:.22em !important; color:var(--om-ink) !important; border-bottom:none !important; padding-bottom:5px !important;
+}
+#gifts [data-i18n="gift_select"]::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--om-brass);
+  transform:scaleX(.35); transform-origin:left; transition:transform .7s cubic-bezier(.2,.7,.2,1);
+}
+
+/* hover: the card lifts a little, the photograph eases in, the hairline warms */
+#gifts .nc-gift-card:hover > div:first-child{ transform:translateY(-6px); box-shadow:0 40px 70px -34px rgba(20,26,14,.7), 0 2px 6px -2px rgba(20,26,14,.25) !important; }
+#gifts .nc-gift-card:hover > div:first-child > div:first-child{ transform:scale(1.06); opacity:.42 !important; }
+#gifts .nc-gift-card:hover > div:first-child::after{ border-color:rgba(205,178,131,.8); }
+#gifts .nc-gift-card:hover [data-i18n="gift_select"]::after{ transform:scaleX(1); }
+
+@media (max-width:980px){ #gifts .nc-gift-grid{ grid-template-columns:1fr 1fr !important; } }
+@media (max-width:640px){ #gifts .nc-gift-grid{ grid-template-columns:1fr !important; } }
+
+/* any leftover builder text still set in Cormorant takes the house face (EN only) */
+html:not([lang="am"]):not([lang="hy"]) [style*="Cormorant"]:not(h1):not(h2):not(h3){ font-family:var(--om-display) !important; }
+
+/* ═══════════ FAQ — Questions, Answered ═══════════ */
+#faq .nc-faq2__head .om-rule{ margin-left:0 !important; margin-right:0 !important; }   /* rule sits under the left-aligned title */
+#faq .nc-faq2__count{ display:none !important; }                                         /* no big counter */
+html:not([lang="am"]):not([lang="hy"]) #faq .nc-faq2__head::after{   /* a quiet line in its place (EN only — not in the translations) */
+  content:"Plainly put, for first visits and returning guests alike."; display:block; margin-top:22px; max-width:26ch;
+  font-family:var(--om-italic); font-style:italic; font-size:18px; line-height:1.5; color:#6E6853;
+}
+
+/* the list: hairlines, a brass numeral, the question in Fell */
+#faq .nc-faq2__list{ border-top:1px solid rgba(30,36,22,.14); }
+#faq .nc-faq2__list .nc-faq{ background:none !important; border-bottom:1px solid rgba(30,36,22,.14) !important; }
+#faq .nc-faq2__list .nc-faq::after{ display:none !important; }                          /* no vertical bar */
+#faq .nc-faq2__list .nc-faq::before{
+  font-family:var(--om-display) !important; font-size:15px !important; letter-spacing:.06em !important;
+  color:var(--om-brass) !important; opacity:.7 !important; top:36px !important;
+}
+#faq .nc-faq2__list .nc-faq.nc-faq-on::before{ opacity:1 !important; transform:none !important; }
+#faq .nc-faq-q{ padding-top:32px !important; padding-bottom:32px !important; }
+#faq .nc-faq-q > span:first-child{
+  font-family:var(--om-display) !important; font-size:clamp(22px,2.2vw,29px) !important; line-height:1.25 !important;
+  color:var(--om-ink) !important; transition:color .4s ease;
+}
+#faq .nc-faq:hover .nc-faq-q{ transform:none !important; }
+#faq .nc-faq:hover .nc-faq-q > span:first-child{ color:#3A4A2A !important; }
+#faq .nc-faq.nc-faq-on .nc-faq-q{ transform:none !important; }
+
+/* a fine brass plus that turns into a minus */
+#faq .nc-faq-ic{ width:18px !important; height:18px !important; }
+#faq .nc-faq-ic span{ background:var(--om-brass) !important; }
+#faq .nc-faq-ic span:first-child{ width:18px !important; height:1px !important; }
+#faq .nc-faq-ic .nc-faq-v{ width:1px !important; height:18px !important; }
+
+/* the answer simply unfolds */
+#faq .nc-faq-a p{
+  font-family:var(--om-serif) !important; font-size:18px !important; line-height:1.75 !important;
+  color:#4A4636 !important; max-width:56ch; padding-bottom:30px;
+}
+
+/* ═══════════ ARMENIAN — the same hierarchy as English ═══════════
+   Russian has nothing of its own: it uses the English variables above, and
+   IM Fell / Cormorant / EB Garamond carry Cyrillic through their own subsets.
+   Armenian runs on Amar, which covers only the Armenian block (see its
+   unicode-range), so Latin and digits fall through to the faces after it. */
+html[lang="am"], html[lang="hy"]{
+  --om-display:'Amar','IM Fell English','EB Garamond','Noto Serif Armenian',serif;
+  --om-italic:'Amar','IM Fell English','EB Garamond','Noto Serif Armenian',serif;
+  --om-serif:'Amar','EB Garamond','Noto Serif Armenian',serif;
+  --om-caps:'Amar','IM Fell English SC','EB Garamond','Noto Serif Armenian',serif;
+}
+/* body text */
+html .nc-cursor-host:lang(am) *, html .nc-cursor-host:lang(hy) *,
+html[lang="am"] body, html[lang="hy"] body{
+  font-family:var(--om-serif) !important; letter-spacing:normal;
+}
+/* headings and display type */
+html .nc-cursor-host:lang(am) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-g__outro em,.om-v__l),
+html .nc-cursor-host:lang(hy) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-g__outro em,.om-v__l){
+  font-family:var(--om-display) !important; font-weight:400 !important; line-height:1.12 !important;
+}
+html[lang="am"] :is(h1,h2), html[lang="hy"] :is(h1,h2){ letter-spacing:-.01em !important; }
+/* Labels and menu in Russian: same faces as English, but the English setting
+   fakes small caps with text-transform:lowercase on IM Fell English SC, and
+   IM Fell has no Cyrillic — that would leave Russian in plain lowercase. Ask
+   for real small capitals instead. */
+html .nc-cursor-host:lang(ru) :is([style*="text-transform:uppercase"],.nc-desktop-nav a,.nc-tab){
+  text-transform:none !important; font-variant-caps:all-small-caps;
+  letter-spacing:.16em !important; font-size:max(13px,1.08em) !important;
+}
+/* labels and menu: spaced capitals in Armenian (it has no small caps) */
+html .nc-cursor-host:lang(am) :is([style*="text-transform:uppercase"],.nc-desktop-nav a,.nc-tab),
+html .nc-cursor-host:lang(hy) :is([style*="text-transform:uppercase"],.nc-desktop-nav a,.nc-tab){
+  font-family:var(--om-serif) !important; text-transform:uppercase !important;
+  letter-spacing:.14em !important; font-size:max(12px,.95em) !important;
+}
+/* paragraphs read as book type */
+html .nc-cursor-host:lang(am) p, html .nc-cursor-host:lang(hy) p{ font-size:max(17px,1em); line-height:1.75 !important; }
+/* the hero line and accents keep their italic voice */
+html .nc-cursor-host:lang(am) em, html .nc-cursor-host:lang(hy) em{ font-family:var(--om-italic) !important; }
+
+/* Armenian "couture": Noto Serif Armenian (variable) at hairline weight and
+   extra-condensed width for headings; light, widely spaced capitals for labels. */
+html[lang="am"], html[lang="hy"]{
+  --om-display:'Amar','IM Fell English','Noto Serif Armenian',serif;
+  --om-italic:'Amar','IM Fell English','Noto Serif Armenian',serif;
+  --om-caps:'Amar','IM Fell English SC','Noto Serif Armenian',serif;
+  --om-serif:'Amar','EB Garamond','Noto Serif Armenian',serif;
+}
+html .nc-cursor-host:lang(am) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-g__outro em),
+html .nc-cursor-host:lang(hy) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-g__outro em){
+  font-weight:400 !important; line-height:1.14 !important; letter-spacing:.005em !important;
+}
+html .nc-cursor-host:lang(am) :is([style*="text-transform:uppercase"],.nc-desktop-nav a,.nc-tab),
+html .nc-cursor-host:lang(hy) :is([style*="text-transform:uppercase"],.nc-desktop-nav a,.nc-tab){
+  font-family:'Amar','Noto Serif Armenian',serif !important; font-weight:400 !important; text-transform:uppercase !important;
+  letter-spacing:.22em !important; font-size:max(11px,.9em) !important;
+}
+html .nc-cursor-host:lang(am) p, html .nc-cursor-host:lang(hy) p{ font-weight:400; }
+
+/* text spans inside headings (i18n spans, word-reveal spans) inherit the heading's face */
+html .nc-cursor-host:lang(ru) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-v__l) *,
+html .nc-cursor-host:lang(am) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-v__l) *,
+html .nc-cursor-host:lang(hy) :is(h1,h2,h3,[style*="Cormorant"],.om-s__h,.om-v__l) *{ font-family:inherit !important; }

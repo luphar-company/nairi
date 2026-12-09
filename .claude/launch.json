@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nairi",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4498", "--directory", "/Users/narek/Documents/Web Sites/Nairi_4.0"],
+      "port": 4498
+    }
+  ]
+}
